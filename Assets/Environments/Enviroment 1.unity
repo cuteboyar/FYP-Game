@@ -76802,7 +76802,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 333456930}
     m_Modifications:
     - target: {fileID: 4033473455606535071, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
       propertyPath: m_Controller
@@ -76810,31 +76810,31 @@ PrefabInstance:
       objectReference: {fileID: 9100000, guid: bcbde2ce8866b994aba36de530b281f9, type: 2}
     - target: {fileID: 6996881229854853605, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -66.77
+      value: -142.09706
       objectReference: {fileID: 0}
     - target: {fileID: 6996881229854853605, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 11.525271
+      value: 15.435267
       objectReference: {fileID: 0}
     - target: {fileID: 6996881229854853605, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -172.74
+      value: -300.1438
       objectReference: {fileID: 0}
     - target: {fileID: 6996881229854853605, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.99701524
       objectReference: {fileID: 0}
     - target: {fileID: 6996881229854853605, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: 0.0000000054468554
       objectReference: {fileID: 0}
     - target: {fileID: 6996881229854853605, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0.077205025
       objectReference: {fileID: 0}
     - target: {fileID: 6996881229854853605, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: 0.000000021166137
       objectReference: {fileID: 0}
     - target: {fileID: 6996881229854853605, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -117030,6 +117030,7 @@ Transform:
   - {fileID: 787287244}
   - {fileID: 1412173812}
   - {fileID: 1846749313}
+  - {fileID: 690974138}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &333727967
@@ -166497,12 +166498,12 @@ MonoBehaviour:
   subtitleTag: SubtitleTMP
   enableSubtitles: 1
   enableVoice: 1
-  stopOutputOnExitRange: 1
+  stopOutputOnExitRange: 0
   walkSpeed: 2
   runSpeed: 4
   stoppingDistance: 1.5
   motionSpeedDamp: 0.12
-  proximityRadius: 4
+  proximityRadius: 2
   patrolPoints:
   - {fileID: 516463512}
   - {fileID: 1789853952}
@@ -166528,6 +166529,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 1
   attackReaction: 0
   attackedLines:
@@ -170567,6 +170583,63 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 5.3113704, y: 2.7935073, z: 0.8586846}
   m_Center: {x: -2.6556852, y: 1.3967537, z: 0.0075903237}
+--- !u!1 &443629062
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 443629064}
+  - component: {fileID: 443629063}
+  m_Layer: 0
+  m_Name: RPGDialogueManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &443629063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 443629062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bf9d6e8cb9da084dad00d63a27c3ca8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RPGDialogueManager
+  dialogueCanvas: {fileID: 1253698617}
+  dialoguePanelRoot: {fileID: 2017276333}
+  speakerNameText: {fileID: 1132663996}
+  bodyText: {fileID: 1343324598}
+  nextButton: {fileID: 612184204}
+  nextButtonLabel: {fileID: 824868194}
+  charactersPerSecond: 45
+  nextLabelText: Next  >
+  finishLabelText: Next  >
+  allowKeyboardAdvance: 1
+  openInputDebounce: 0.18
+  playerFaceNpcTurnSpeed: 8
+--- !u!4 &443629064
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 443629062}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1253698614}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &443863695
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -208279,6 +208352,82 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4476569199723682, guid: 7c51d4d823653614b83b587b563d4bbc, type: 3}
   m_PrefabInstance: {fileID: 555777835}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &555792605
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 555792606}
+  - component: {fileID: 555792608}
+  - component: {fileID: 555792607}
+  m_Layer: 0
+  m_Name: SpeakerNameplate
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &555792606
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 555792605}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1132663994}
+  m_Father: {fileID: 2017276334}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 28, y: -2}
+  m_SizeDelta: {x: 245, y: 48}
+  m_Pivot: {x: 0, y: 0.5}
+--- !u!114 &555792607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 555792605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: ad62ef89daed6f74b8f250e0fba9e931, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &555792608
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 555792605}
+  m_CullTransparentMesh: 1
 --- !u!1 &556191203
 GameObject:
   m_ObjectHideFlags: 0
@@ -241702,6 +241851,127 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7c51d4d823653614b83b587b563d4bbc, type: 3}
+--- !u!1 &612184200
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 612184201}
+  - component: {fileID: 612184203}
+  - component: {fileID: 612184202}
+  - component: {fileID: 612184204}
+  m_Layer: 0
+  m_Name: NextButton
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &612184201
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 612184200}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 824868196}
+  m_Father: {fileID: 2017276334}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -28, y: 22}
+  m_SizeDelta: {x: 132, y: 42}
+  m_Pivot: {x: 1, y: 0}
+--- !u!114 &612184202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 612184200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 206be374cef9e824db79b876eef52fa9, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &612184203
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 612184200}
+  m_CullTransparentMesh: 1
+--- !u!114 &612184204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 612184200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 1.12, g: 1.12, b: 1.12, a: 1}
+    m_PressedColor: {r: 0.84, g: 0.84, b: 0.84, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 612184202}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &612322203
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -253728,6 +253998,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 1
   attackReaction: 0
   attackedLines: []
@@ -269649,6 +269934,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 0
   attackReaction: 0
   attackedLines: []
@@ -269683,6 +269983,11 @@ NavMeshAgent:
 --- !u!95 &690974137 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 4033473455606535071, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
+  m_PrefabInstance: {fileID: 221097165}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &690974138 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6996881229854853605, guid: c8a3a864287720a4aa85ec3212535fa2, type: 3}
   m_PrefabInstance: {fileID: 221097165}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &691176773
@@ -292341,6 +292646,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 0
   attackReaction: 0
   attackedLines: []
@@ -314308,6 +314628,143 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e1c010f7f13e8ff4881e8297d2cddaa8, type: 3}
+--- !u!1 &824868193
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 824868196}
+  - component: {fileID: 824868195}
+  - component: {fileID: 824868194}
+  m_Layer: 0
+  m_Name: NextButtonText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &824868194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 824868193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Next  >
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294637042
+  m_fontColor: {r: 0.95, g: 0.96, b: 0.98, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 21
+  m_fontSizeBase: 21
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &824868195
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 824868193}
+  m_CullTransparentMesh: 1
+--- !u!224 &824868196
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 824868193}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 612184201}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -16, y: -4}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &825030706
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -318596,6 +319053,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 1
   attackReaction: 0
   attackedLines: []
@@ -334482,6 +334954,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 0
   attackReaction: 0
   attackedLines: []
@@ -427808,6 +428295,143 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5f2f84301e54e1847a31c7f5930ba002, type: 3}
+--- !u!1 &1132663993
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1132663994}
+  - component: {fileID: 1132663995}
+  - component: {fileID: 1132663996}
+  m_Layer: 0
+  m_Name: SpeakerNameText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1132663994
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1132663993}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 555792606}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -24, y: -8}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1132663995
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1132663993}
+  m_CullTransparentMesh: 1
+--- !u!114 &1132663996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1132663993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Mayor
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294637042
+  m_fontColor: {r: 0.95, g: 0.96, b: 0.98, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 27
+  m_fontSizeBase: 27
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1001 &1132797899
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -466189,6 +466813,108 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4476569199723682, guid: 7c51d4d823653614b83b587b563d4bbc, type: 3}
   m_PrefabInstance: {fileID: 1253478342}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1253698613
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1253698614}
+  - component: {fileID: 1253698617}
+  - component: {fileID: 1253698616}
+  - component: {fileID: 1253698615}
+  m_Layer: 0
+  m_Name: RPGDialogueCanvas
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1253698614
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1253698613}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2017276334}
+  m_Father: {fileID: 443629064}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
+--- !u!114 &1253698615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1253698613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &1253698616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1253698613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
+  m_UiScaleMode: 1
+  m_ReferencePixelsPerUnit: 100
+  m_ScaleFactor: 1
+  m_ReferenceResolution: {x: 1920, y: 1080}
+  m_ScreenMatchMode: 0
+  m_MatchWidthOrHeight: 0.5
+  m_PhysicalUnit: 3
+  m_FallbackScreenDPI: 96
+  m_DefaultSpriteDPI: 96
+  m_DynamicPixelsPerUnit: 1
+  m_PresetInfoIsWorld: 0
+--- !u!223 &1253698617
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1253698613}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 25
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 100
+  m_TargetDisplay: 0
 --- !u!1001 &1253745957
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -493068,6 +493794,143 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.6401883, y: 1.4987879, z: 0.6401883}
   m_Center: {x: -0.019515991, y: 0.74939394, z: 0.0000016093254}
+--- !u!1 &1343324595
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1343324596}
+  - component: {fileID: 1343324597}
+  - component: {fileID: 1343324598}
+  m_Layer: 0
+  m_Name: DialogueBodyText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1343324596
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343324595}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2017276334}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 13}
+  m_SizeDelta: {x: -76, y: -102}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1343324597
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343324595}
+  m_CullTransparentMesh: 1
+--- !u!114 &1343324598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343324595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Whats going on?
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294439664
+  m_fontColor: {r: 0.94, g: 0.95, b: 0.97, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 29
+  m_fontSizeBase: 29
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!4 &1343722383 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4270775679023400, guid: 603d9c2d2aee80c48bebe014ea1d9edc, type: 3}
@@ -497292,6 +498155,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 0
   attackReaction: 0
   attackedLines: []
@@ -516879,6 +517757,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 0
   attackReaction: 0
   attackedLines: []
@@ -539265,6 +540158,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 0
   attackReaction: 0
   attackedLines: []
@@ -658878,6 +659786,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 0
   attackReaction: 0
   attackedLines: []
@@ -730239,6 +731162,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 0
   attackReaction: 0
   attackedLines: []
@@ -738612,6 +739550,84 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4069893921063082, guid: e08bde8a09411724f83e6256a7c57c8d, type: 3}
   m_PrefabInstance: {fileID: 2016928668}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2017276333
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2017276334}
+  - component: {fileID: 2017276336}
+  - component: {fileID: 2017276335}
+  m_Layer: 0
+  m_Name: DialoguePanel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2017276334
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017276333}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 555792606}
+  - {fileID: 1343324596}
+  - {fileID: 612184201}
+  m_Father: {fileID: 1253698614}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 28}
+  m_SizeDelta: {x: 1000, y: 220}
+  m_Pivot: {x: 0.5, y: 0}
+--- !u!114 &2017276335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017276333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: dffce9fcecbe81e4d9daf5754b0d0fbb, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &2017276336
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017276333}
+  m_CullTransparentMesh: 1
 --- !u!1001 &2017942345
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -740353,6 +741369,21 @@ MonoBehaviour:
   talkMovementMode: 0
   facePlayerWhileTalking: 1
   faceTurnSpeed: 12
+  useRPGDialogueBox: 1
+  approachPlayerBeforeSpeaking: 1
+  talkOncePerProximityVisit: 1
+  lockPlayerWhileSpeaking: 1
+  dialogueReachPadding: 0.45
+  rpgConversation:
+  - speakerName: 
+    text: Whats going on?
+    voiceClip: {fileID: 0}
+  - speakerName: Player
+    text: Hi Mayor, how are you doing?
+    voiceClip: {fileID: 0}
+  - speakerName: 
+    text: Not great, Hunter... strange Rifts have started appearing near the ruins.
+    voiceClip: {fileID: 0}
   inRangeMoveMode: 0
   attackReaction: 0
   attackedLines: []
@@ -794511,4 +795542,4 @@ SceneRoots:
   - {fileID: 1621659978}
   - {fileID: 1951545302}
   - {fileID: 333456930}
-  - {fileID: 221097165}
+  - {fileID: 443629064}

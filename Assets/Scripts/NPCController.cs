@@ -105,6 +105,30 @@ public class NPCController : MonoBehaviour
     public bool facePlayerWhileTalking = true;
     public float faceTurnSpeed = 12f;
 
+    [Header("G4) RPG Dialogue Box (Approach & Speak)")]
+    [Tooltip("When enabled, opens the stylized bottom-screen RPG Dialogue Box with nameplate and Next button.")]
+    public bool useRPGDialogueBox = true;
+
+    [Tooltip("NPC walks to the player upon entering proximityRadius and speaks as soon as it reaches them.")]
+    public bool approachPlayerBeforeSpeaking = true;
+
+    [Tooltip("Only trigger the RPG dialogue once per visit until the player leaves proximityRadius and re-enters.")]
+    public bool talkOncePerProximityVisit = true;
+
+    [Tooltip("Lock ThirdPersonController movement/camera and unlock mouse cursor while the dialogue box is open.")]
+    public bool lockPlayerWhileSpeaking = true;
+
+    [Tooltip("Extra reach tolerance added to stoppingDistance to reliably start speaking once the NPC reaches the player.")]
+    public float dialogueReachPadding = 0.45f;
+
+    [Tooltip("Multi-line conversation shown in the RPG Dialogue Box. Leave speakerName empty to use npcName.")]
+    public List<DialogueConversationLine> rpgConversation = new List<DialogueConversationLine>
+    {
+        new DialogueConversationLine { speakerName = "", text = "Whats going on?" },
+        new DialogueConversationLine { speakerName = "Player", text = "Hi Mayor, how are you doing?" },
+        new DialogueConversationLine { speakerName = "", text = "Not great, Hunter... strange Rifts have started appearing near the ruins." }
+    };
+
     #endregion
 
     #region H) In-Range Movement (Choose ONE)
@@ -185,6 +209,8 @@ public class NPCController : MonoBehaviour
 
     private bool _isTalking;
     private bool _isRunning;
+    private bool _isRpgDialogueActive;
+    private bool _hasCompletedVisitDialogue;
 
     private float _nextProxTalkTime = -999f;
     private float _nextAtkTalkTime = -999f;
@@ -246,15 +272,59 @@ public class NPCController : MonoBehaviour
 
         _inRange = IsPlayerInRange();
 
-        if (_wasInRange && !_inRange && stopOutputOnExitRange)
-            ForceStopOutput();
+        if (_wasInRange && !_inRange)
+        {
+            _hasCompletedVisitDialogue = false;
+            if (stopOutputOnExitRange)
+                ForceStopOutput();
+        }
 
-        if (!_wasInRange && _inRange && talkOnEnterRange)
-            TryTalkProximity();
+        if (!_wasInRange && _inRange)
+        {
+            _hasCompletedVisitDialogue = false;
+            if (!useRPGDialogueBox && talkOnEnterRange)
+                TryTalkProximity();
+        }
 
         _wasInRange = _inRange;
 
         if (_isRunning) return;
+
+        // If RPG Dialogue Box is active, stay stopped and face the player until conversation finishes
+        if (_isRpgDialogueActive)
+        {
+            if (_agent.enabled && _agent.isOnNavMesh)
+                _agent.isStopped = true;
+            return;
+        }
+
+        // RPG Dialogue Box approach-and-speak flow
+        bool needsApproachForDialogue = useRPGDialogueBox
+            && talkOnEnterRange
+            && !_hasCompletedVisitDialogue
+            && (approachPlayerBeforeSpeaking || inRangeMoveMode == InRangeMoveMode.ApproachPlayer);
+
+        if (_inRange && useRPGDialogueBox && talkOnEnterRange && !_hasCompletedVisitDialogue && HasRPGDialogueLines())
+        {
+            if (needsApproachForDialogue)
+            {
+                float planarDist = GetPlanarDistanceToPlayer();
+                if (planarDist <= stoppingDistance + Mathf.Max(0.1f, dialogueReachPadding))
+                {
+                    StartRPGDialogue();
+                    return;
+                }
+
+                // Walk up to the player first; speak the moment we reach them
+                ApproachPlayer();
+                return;
+            }
+            else
+            {
+                StartRPGDialogue();
+                return;
+            }
+        }
 
         // Movement priority:
         // 1) In-range move mode
@@ -273,7 +343,7 @@ public class NPCController : MonoBehaviour
             PatrolTickFixed();
         }
 
-        if (_inRange && talkWhileInRange)
+        if (!useRPGDialogueBox && _inRange && talkWhileInRange)
             TryTalkProximity();
     }
 
@@ -452,10 +522,98 @@ public class NPCController : MonoBehaviour
         _isTalking = false;
     }
 
+    private bool HasRPGDialogueLines()
+    {
+        if (rpgConversation != null && rpgConversation.Count > 0)
+            return true;
+        return proximityLines != null && proximityLines.Count > 0;
+    }
+
+    private float GetPlanarDistanceToPlayer()
+    {
+        if (!player) return float.MaxValue;
+        Vector3 a = transform.position;
+        Vector3 b = player.position;
+        a.y = 0f;
+        b.y = 0f;
+        return Vector3.Distance(a, b);
+    }
+
+    private void StartRPGDialogue()
+    {
+        if (_isTalking || _isRpgDialogueActive) return;
+
+        List<DialogueConversationLine> linesToPlay;
+        if (rpgConversation != null && rpgConversation.Count > 0)
+        {
+            linesToPlay = rpgConversation;
+        }
+        else if (proximityLines != null && proximityLines.Count > 0)
+        {
+            // Fallback cleanly to legacy proximityLines if rpgConversation was emptied
+            linesToPlay = new List<DialogueConversationLine>(proximityLines.Count);
+            foreach (var pl in proximityLines)
+            {
+                if (pl != null && !string.IsNullOrWhiteSpace(pl.text))
+                {
+                    linesToPlay.Add(new DialogueConversationLine
+                    {
+                        speakerName = npcName,
+                        text = pl.text,
+                        voiceClip = enableVoice ? pl.voice : null
+                    });
+                }
+            }
+        }
+        else
+        {
+            return;
+        }
+
+        if (linesToPlay.Count == 0) return;
+
+        _isTalking = true;
+        _isRpgDialogueActive = true;
+
+        if (_agent.enabled && _agent.isOnNavMesh)
+        {
+            _agent.isStopped = true;
+            _agent.ResetPath();
+        }
+
+        var mgr = RPGDialogueManager.EnsureInstance();
+        mgr.StartConversation(
+            defaultSpeaker: npcName,
+            lines: linesToPlay,
+            playerTransform: player,
+            npcTransform: transform,
+            lockPlayer: lockPlayerWhileSpeaking,
+            npcVoiceSource: enableVoice ? audioSource : null,
+            onComplete: OnRPGDialogueFinished
+        );
+    }
+
+    private void OnRPGDialogueFinished()
+    {
+        _isRpgDialogueActive = false;
+        _isTalking = false;
+
+        if (talkOncePerProximityVisit)
+            _hasCompletedVisitDialogue = true;
+
+        if (_agent != null && _agent.enabled && _agent.isOnNavMesh)
+            _agent.isStopped = false;
+    }
+
     private void ForceStopOutput()
     {
         HideSubtitle();
         if (audioSource) audioSource.Stop();
+
+        if (_isRpgDialogueActive && RPGDialogueManager.Instance != null)
+        {
+            RPGDialogueManager.Instance.CancelConversation();
+        }
 
         if (!mustFinishCurrentLine)
         {
@@ -605,14 +763,19 @@ public class NPCController : MonoBehaviour
         HideSubtitle();
         if (audioSource) audioSource.Stop();
 
+        if (_isRpgDialogueActive && RPGDialogueManager.Instance != null)
+            RPGDialogueManager.Instance.CancelConversation();
+
         if (_talkCo != null)
         {
             StopCoroutine(_talkCo);
             _talkCo = null;
         }
 
+        _isRpgDialogueActive = false;
         _isTalking = false;
-        _agent.isStopped = false;
+        if (_agent != null && _agent.enabled && _agent.isOnNavMesh)
+            _agent.isStopped = false;
     }
     [Tooltip("If attacked, instantly cancel any current NPC talk and switch to attack reaction.")]
 public bool attackInterruptsAnyTalk = true;

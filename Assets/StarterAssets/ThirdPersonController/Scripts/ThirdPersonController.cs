@@ -75,6 +75,29 @@ namespace StarterAssets
         [Tooltip("For locking the camera position on all axis")]
         public bool LockCameraPosition = false;
 
+        /// <summary>
+        /// True while locked by RPG dialogue / cutscenes. Prevents movement, jumping, and camera rotation cleanly.
+        /// </summary>
+        public bool IsDialogueLocked { get; private set; }
+
+        public void SetDialogueLocked(bool locked)
+        {
+            IsDialogueLocked = locked;
+            LockCameraPosition = locked;
+
+            if (locked)
+            {
+                _speed = 0f;
+                if (_input != null)
+                {
+                    _input.move = Vector2.zero;
+                    _input.look = Vector2.zero;
+                    _input.jump = false;
+                    _input.sprint = false;
+                }
+            }
+        }
+
         // cinemachine
         private float _cinemachineTargetYaw;
         private float _cinemachineTargetPitch;
@@ -156,6 +179,19 @@ namespace StarterAssets
         {
             _hasAnimator = TryGetComponent(out _animator);
 
+            if (IsDialogueLocked)
+            {
+                GroundedCheck();
+                _animationBlend = Mathf.Lerp(_animationBlend, 0f, Time.deltaTime * SpeedChangeRate);
+                if (_animationBlend < 0.01f) _animationBlend = 0f;
+                if (_hasAnimator)
+                {
+                    _animator.SetFloat(_animIDSpeed, _animationBlend);
+                    _animator.SetFloat(_animIDMotionSpeed, 0f);
+                }
+                return;
+            }
+
             JumpAndGravity();
             GroundedCheck();
             Move();
@@ -163,6 +199,7 @@ namespace StarterAssets
 
         private void LateUpdate()
         {
+            if (IsDialogueLocked) return;
             CameraRotation();
         }
 
