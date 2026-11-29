@@ -222,6 +222,10 @@ public class NPCController : MonoBehaviour
 
     private float _motionVelRef;
     private static readonly int MotionSpeedHash = Animator.StringToHash("MotionSpeed");
+    private static readonly int SpeedFallbackHash = Animator.StringToHash("Speed");
+    private RuntimeAnimatorController _cachedAnimController;
+    private int _activeSpeedParamHash;
+    private bool _hasSpeedParam;
 
     // patrol state
     private int _patrolIndex;
@@ -807,19 +811,62 @@ public bool attackInterruptsAnyTalk = true;
         return Vector3.Distance(transform.position, player.position) <= proximityRadius;
     }
 
+    private void RefreshAnimatorSpeedParam()
+    {
+        if (!animator || animator.runtimeAnimatorController == null || !animator.isInitialized)
+        {
+            _cachedAnimController = null;
+            _hasSpeedParam = false;
+            _activeSpeedParamHash = 0;
+            return;
+        }
+
+        if (_cachedAnimController == animator.runtimeAnimatorController)
+            return;
+
+        _cachedAnimController = animator.runtimeAnimatorController;
+        _hasSpeedParam = false;
+        _activeSpeedParamHash = 0;
+
+        bool hasFallbackSpeed = false;
+        foreach (var param in animator.parameters)
+        {
+            if (param.type != AnimatorControllerParameterType.Float) continue;
+            if (param.nameHash == MotionSpeedHash)
+            {
+                _activeSpeedParamHash = MotionSpeedHash;
+                _hasSpeedParam = true;
+                return;
+            }
+            if (param.nameHash == SpeedFallbackHash)
+            {
+                hasFallbackSpeed = true;
+            }
+        }
+
+        if (hasFallbackSpeed)
+        {
+            _activeSpeedParamHash = SpeedFallbackHash;
+            _hasSpeedParam = true;
+        }
+    }
+
     private void UpdateMotionSpeed()
     {
         if (!animator || _agent == null) return;
 
+        RefreshAnimatorSpeedParam();
+        if (!_hasSpeedParam) return;
+
         float max = Mathf.Max(0.01f, runSpeed);
         float normalized = Mathf.Clamp01(_agent.velocity.magnitude / max);
 
-        float cur = animator.GetFloat(MotionSpeedHash);
+        float cur = animator.GetFloat(_activeSpeedParamHash);
         float vel = _motionVelRef;
         float smoothed = Mathf.SmoothDamp(cur, normalized, ref vel, motionSpeedDamp);
         _motionVelRef = vel;
 
-        animator.SetFloat(MotionSpeedHash, smoothed);
+        animator.SetFloat(_activeSpeedParamHash, smoothed);
     }
 
 #if UNITY_EDITOR
