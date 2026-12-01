@@ -29,7 +29,7 @@ namespace SunTemple {
 
 		void Start () {
 
-			player = GameObject.FindGameObjectWithTag (playerTag);
+			player = FindActivePlayer();
 			if (!player) {
 				Debug.LogWarning (this.GetType ().Name + ".cs on " + this.name + ", No object tagged with " + playerTag + " found in Scene", gameObject);
 				scriptIsEnabled = false;
@@ -47,6 +47,30 @@ namespace SunTemple {
 			storedCullDistances = playerCamera.layerCullDistances;
 			scriptIsEnabled = true;
 					
+		}
+
+		private GameObject FindActivePlayer() {
+#if UNITY_2023_1_OR_NEWER
+			var tpc = FindFirstObjectByType<StarterAssets.ThirdPersonController>();
+#else
+			var tpc = FindObjectOfType<StarterAssets.ThirdPersonController>();
+#endif
+			if (tpc != null && tpc.gameObject.activeInHierarchy)
+				return tpc.gameObject;
+
+			var armature = GameObject.Find("PlayerArmature");
+			if (armature != null && armature.activeInHierarchy)
+				return armature;
+
+			var tagged = GameObject.FindGameObjectsWithTag(playerTag);
+			GameObject fallback = null;
+			for (int i = 0; i < tagged.Length; i++) {
+				if (tagged[i] == null || !tagged[i].activeInHierarchy) continue;
+				if (!tagged[i].name.Contains("FpsController"))
+					return tagged[i];
+				fallback = tagged[i];
+			}
+			return fallback;
 		}
 
 
