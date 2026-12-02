@@ -15,6 +15,8 @@ namespace SunTemple {
 		public bool visualizeDistance = true;
 		public string playerTag = "Player";
 		public GameObject[] objectsToDisable;
+		[Tooltip("Disabled by default so courtyard gazebos, props, and Guild objects stay visible in Play Mode.")]
+		public bool enableDistanceHiding = false;
 		private GameObject Player;
 
 
@@ -25,6 +27,18 @@ namespace SunTemple {
 
 
 		void Start () {
+			if (!enableDistanceHiding || screenshotMode) {
+				if (objectsToDisable != null) {
+					foreach (GameObject obj in objectsToDisable) {
+						if (obj && !obj.activeSelf) {
+							obj.SetActive(true);
+						}
+					}
+				}
+				scriptIsEnabled = false;
+				return;
+			}
+
 			Player = FindActivePlayer();
 			if (!Player) {
 				Debug.LogWarning (this.GetType ().Name + ".cs on " + this.name + ", No object tagged with " + playerTag + " found in Scene", gameObject);

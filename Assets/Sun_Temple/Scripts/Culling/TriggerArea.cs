@@ -14,6 +14,8 @@ namespace SunTemple{
 		public GameObject targetObjects;
 		public string playerTag = "Player";
 		public bool startAsVisible = false;
+		[Tooltip("Disabled by default so the Guild Hall interior and building interiors stay visible in Play Mode.")]
+		public bool enableInteriorHiding = false;
 
 		private MeshFilter meshFilter;
 
@@ -28,7 +30,8 @@ namespace SunTemple{
 				return;
 			}
 
-			if (screenshotMode) {
+			if (!enableInteriorHiding || screenshotMode) {
+				targetObjects.SetActive (true);
 				scriptIsEnabled = false;
 				return;
 			}
@@ -51,14 +54,16 @@ namespace SunTemple{
 
 
 		void OnTriggerEnter(Collider other){
-			if (other.tag == playerTag && scriptIsEnabled == true) {
+			if (!scriptIsEnabled) return;
+			if (other.CompareTag(playerTag) || other.GetComponentInParent<StarterAssets.ThirdPersonController>() != null) {
 				targetObjects.SetActive (true);	
 			}		
 		}
 
 
 		void OnTriggerExit(Collider other){
-			if (other.tag == playerTag && scriptIsEnabled == true) {
+			if (!scriptIsEnabled) return;
+			if (other.CompareTag(playerTag) || other.GetComponentInParent<StarterAssets.ThirdPersonController>() != null) {
 				targetObjects.SetActive (false);
 			}		
 		}

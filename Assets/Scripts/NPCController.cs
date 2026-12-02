@@ -43,9 +43,19 @@ public class NPCController : MonoBehaviour
 
     #region D) Movement
 
+    public enum PatrolGait { Walk, Run, Sprint }
+
     [Header("D) Movement")]
     public float walkSpeed = 2.2f;     // patrol uses WALK
-    public float runSpeed = 4.8f;      // attack run away uses RUN
+    public float runSpeed = 4.6f;      // patrol RUN or attack flee
+    public float sprintSpeed = 6.2f;   // patrol SPRINT
+    public PatrolGait patrolGait = PatrolGait.Walk;
+
+    [Tooltip("When true, NPC stays rooted at its spot playing its assigned ambient Animator (Dance, Cheer, Talk, Guard) instead of patrolling.")]
+    public bool isStationaryAmbient = false;
+
+    [Tooltip("Automatically snaps the NPC's feet onto the exact ground/floor collider on Awake so it never floats or sinks.")]
+    public bool snapToGroundOnStart = true;
 
     public float stoppingDistance = 1.3f;
     public float motionSpeedDamp = 0.12f;
@@ -233,6 +243,9 @@ public class NPCController : MonoBehaviour
     private bool _hasPatrolDest;
     private Vector3 _currentPatrolDest;
 
+    private Vector3 _lastFramePos;
+    private float _fallbackMoveSpeed;
+
     #endregion
 
     #region Unity
@@ -240,11 +253,21 @@ public class NPCController : MonoBehaviour
     private void Awake()
     {
         _agent = GetComponent<NavMeshAgent>();
+        if (snapToGroundOnStart)
+            SnapToGroundSurface();
+
         _homePos = transform.position;
         _homeRot = transform.rotation;
+        _lastFramePos = transform.position;
 
         if (!audioSource) audioSource = GetComponent<AudioSource>();
         if (!animator) animator = GetComponent<Animator>();
+
+        if (animator != null)
+        {
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        }
 
         if (!subtitleTMP && !string.IsNullOrEmpty(subtitleTag))
         {
@@ -254,20 +277,84 @@ public class NPCController : MonoBehaviour
 
         FindPlayerIfNeeded();
 
-        _agent.stoppingDistance = stoppingDistance;
-        _agent.speed = walkSpeed;
-        _agent.isStopped = false;
-        _agent.autoBraking = true;
+        if (_agent != null)
+        {
+            _agent.stoppingDistance = stoppingDistance;
+            _agent.speed = GetPatrolMoveSpeed();
+            _agent.autoBraking = true;
+            if (isStationaryAmbient)
+            {
+                if (_agent.enabled && _agent.isOnNavMesh)
+                    _agent.isStopped = true;
+                _agent.enabled = false;
+            }
+            else if (_agent.enabled && _agent.isOnNavMesh)
+            {
+                _agent.isStopped = false;
+            }
+        }
 
         HideSubtitle();
-        SetNextPatrolDestination(force: true);
+        if (!isStationaryAmbient)
+            SetNextPatrolDestination(force: true);
+    }
+
+    private void SnapToGroundSurface()
+    {
+        // Cast from chest height down so we hit the exact floor inside buildings (never the roof!)
+        Vector3 probe = transform.position + Vector3.up * 1.4f;
+        var hits = Physics.RaycastAll(probe, Vector3.down, 4.5f, ~0, QueryTriggerInteraction.Ignore);
+        if (hits == null || hits.Length == 0) return;
+
+        float bestDist = float.MaxValue;
+        float bestY = transform.position.y;
+        bool found = false;
+
+        for (int i = 0; i < hits.Length; i++)
+        {
+            var h = hits[i];
+            if (h.transform == null) continue;
+            if (h.transform == transform || h.transform.IsChildOf(transform)) continue;
+            if (h.collider != null && h.collider.GetComponentInParent<NPCController>() != null) continue;
+            if (h.distance < bestDist)
+            {
+                bestDist = h.distance;
+                bestY = h.point.y;
+                found = true;
+            }
+        }
+
+        if (found)
+        {
+            Vector3 pos = transform.position;
+            pos.y = bestY;
+            transform.position = pos;
+        }
+    }
+
+    private float GetPatrolMoveSpeed()
+    {
+        switch (patrolGait)
+        {
+            case PatrolGait.Run: return Mathf.Max(walkSpeed, runSpeed);
+            case PatrolGait.Sprint: return Mathf.Max(runSpeed, sprintSpeed);
+            default: return Mathf.Max(0.2f, walkSpeed);
+        }
     }
 
     private void Update()
     {
         FindPlayerIfNeeded();
 
-        _agent.stoppingDistance = stoppingDistance;
+        if (_agent != null && _agent.enabled)
+            _agent.stoppingDistance = stoppingDistance;
+
+        // Track actual planar displacement for non-NavMesh smooth fallback animation
+        Vector3 frameDelta = transform.position - _lastFramePos;
+        frameDelta.y = 0f;
+        _fallbackMoveSpeed = Time.deltaTime > 0.0001f ? frameDelta.magnitude / Time.deltaTime : 0f;
+        _lastFramePos = transform.position;
+
         UpdateMotionSpeed();
 
         // ✅ Face player while talking
@@ -297,7 +384,7 @@ public class NPCController : MonoBehaviour
         // If RPG Dialogue Box is active, stay stopped and face the player until conversation finishes
         if (_isRpgDialogueActive)
         {
-            if (_agent.enabled && _agent.isOnNavMesh)
+            if (_agent != null && _agent.enabled && _agent.isOnNavMesh)
                 _agent.isStopped = true;
             return;
         }
@@ -306,6 +393,7 @@ public class NPCController : MonoBehaviour
         bool needsApproachForDialogue = useRPGDialogueBox
             && talkOnEnterRange
             && !_hasCompletedVisitDialogue
+            && !isStationaryAmbient
             && (approachPlayerBeforeSpeaking || inRangeMoveMode == InRangeMoveMode.ApproachPlayer);
 
         if (_inRange && useRPGDialogueBox && talkOnEnterRange && !_hasCompletedVisitDialogue && HasRPGDialogueLines())
@@ -330,9 +418,16 @@ public class NPCController : MonoBehaviour
             }
         }
 
+        if (isStationaryAmbient)
+        {
+            if (!useRPGDialogueBox && _inRange && talkWhileInRange)
+                TryTalkProximity();
+            return;
+        }
+
         // Movement priority:
         // 1) In-range move mode
-        // 2) Patrol (walk)
+        // 2) Patrol (walk / run / sprint)
         if (_inRange)
         {
             if (inRangeMoveMode == InRangeMoveMode.FollowPlayer)
@@ -353,10 +448,39 @@ public class NPCController : MonoBehaviour
 
     private void FindPlayerIfNeeded()
     {
-        if (!player && !string.IsNullOrEmpty(playerTag))
+        if (player != null && player.gameObject.activeInHierarchy && !player.name.Contains("FpsController"))
+            return;
+
+        // Always prefer active StarterAssets ThirdPersonController (PlayerArmature) over old FpsController
+#if UNITY_2023_1_OR_NEWER
+        var tpc = FindFirstObjectByType<StarterAssets.ThirdPersonController>();
+#else
+        var tpc = FindObjectOfType<StarterAssets.ThirdPersonController>();
+#endif
+        if (tpc != null && tpc.gameObject.activeInHierarchy)
         {
-            var p = GameObject.FindGameObjectWithTag(playerTag);
-            if (p) player = p.transform;
+            player = tpc.transform;
+            return;
+        }
+
+        var armature = GameObject.Find("PlayerArmature");
+        if (armature != null && armature.activeInHierarchy)
+        {
+            player = armature.transform;
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(playerTag))
+        {
+            var allTagged = GameObject.FindGameObjectsWithTag(playerTag);
+            for (int i = 0; i < allTagged.Length; i++)
+            {
+                if (allTagged[i] != null && allTagged[i].activeInHierarchy && !allTagged[i].name.Contains("FpsController"))
+                {
+                    player = allTagged[i].transform;
+                    return;
+                }
+            }
         }
     }
 
@@ -370,7 +494,16 @@ public class NPCController : MonoBehaviour
         if (patrolPoints == null || patrolPoints.Count == 0) return;
         if (_patrolWaiting) return;
 
-        if (_agent.speed != walkSpeed) _agent.speed = walkSpeed;
+        float targetSpeed = GetPatrolMoveSpeed();
+
+        // Fallback smooth waypoint movement when NavMesh is not baked at this terrace/interior
+        if (_agent == null || !_agent.enabled || !_agent.isOnNavMesh)
+        {
+            PatrolFallbackTransform(targetSpeed);
+            return;
+        }
+
+        if (!Mathf.Approximately(_agent.speed, targetSpeed)) _agent.speed = targetSpeed;
 
         if (!_hasPatrolDest)
         {
@@ -382,21 +515,61 @@ public class NPCController : MonoBehaviour
 
         if (_agent.pathStatus == NavMeshPathStatus.PathInvalid)
         {
-            SetNextPatrolDestination(force: true);
+            PatrolFallbackTransform(targetSpeed);
             return;
         }
 
         if (_agent.hasPath && _agent.remainingDistance <= Mathf.Max(reachPointDistance, _agent.stoppingDistance + 0.05f))
         {
-            if (_agent.velocity.sqrMagnitude < 0.02f)
+            if (_agent.velocity.sqrMagnitude < 0.04f)
                 StartCoroutine(PatrolWaitThenNext());
         }
+    }
+
+    private void PatrolFallbackTransform(float moveSpeed)
+    {
+        var wp = patrolPoints[_patrolIndex];
+        if (!wp)
+        {
+            _patrolIndex = (_patrolIndex + 1) % patrolPoints.Count;
+            return;
+        }
+
+        Vector3 targetPos = wp.position;
+        Vector3 toTarget = targetPos - transform.position;
+        Vector3 flatDir = new Vector3(toTarget.x, 0f, toTarget.z);
+        float dist = flatDir.magnitude;
+
+        if (dist <= Mathf.Max(0.45f, reachPointDistance))
+        {
+            StartCoroutine(PatrolWaitThenNext());
+            return;
+        }
+
+        Vector3 dir = flatDir / dist;
+        Quaternion desiredRot = Quaternion.LookRotation(dir);
+        transform.rotation = Quaternion.Slerp(transform.rotation, desiredRot, Time.deltaTime * 7f);
+
+        Vector3 nextPos = transform.position + dir * (moveSpeed * Time.deltaTime);
+        // Keep NPC smoothly grounded onto stairs, plazas, and slopes
+        if (Physics.Raycast(nextPos + Vector3.up * 1.5f, Vector3.down, out RaycastHit hit, 4.0f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (!hit.transform.IsChildOf(transform) && hit.transform != transform)
+                nextPos.y = Mathf.Lerp(transform.position.y, hit.point.y, Time.deltaTime * 12f);
+        }
+        else
+        {
+            nextPos.y = Mathf.Lerp(transform.position.y, targetPos.y, Time.deltaTime * 4f);
+        }
+
+        transform.position = nextPos;
     }
 
     private IEnumerator PatrolWaitThenNext()
     {
         _patrolWaiting = true;
-        yield return new WaitForSeconds(Mathf.Max(0f, idleAtPointSeconds));
+        if (idleAtPointSeconds > 0.01f)
+            yield return new WaitForSeconds(idleAtPointSeconds);
         _patrolWaiting = false;
 
         _patrolIndex = (_patrolIndex + 1) % patrolPoints.Count;
@@ -422,8 +595,11 @@ public class NPCController : MonoBehaviour
         _currentPatrolDest = dest;
         _hasPatrolDest = true;
 
-        _agent.isStopped = false;
-        _agent.SetDestination(dest);
+        if (_agent != null && _agent.enabled && _agent.isOnNavMesh)
+        {
+            _agent.isStopped = false;
+            _agent.SetDestination(dest);
+        }
     }
 
     #endregion
@@ -434,6 +610,7 @@ public class NPCController : MonoBehaviour
     {
         if (!player) return;
         if (_isTalking && talkMovementMode == TalkMovementMode.StopToTalk) return;
+        if (_agent == null || !_agent.enabled || !_agent.isOnNavMesh) return;
 
         _agent.speed = walkSpeed;
         _agent.isStopped = false;
@@ -444,6 +621,7 @@ public class NPCController : MonoBehaviour
     {
         if (!player) return;
         if (_isTalking && talkMovementMode == TalkMovementMode.StopToTalk) return;
+        if (_agent == null || !_agent.enabled || !_agent.isOnNavMesh) return;
 
         _agent.speed = walkSpeed;
         _agent.isStopped = false;
@@ -853,13 +1031,17 @@ public bool attackInterruptsAnyTalk = true;
 
     private void UpdateMotionSpeed()
     {
-        if (!animator || _agent == null) return;
+        if (!animator) return;
 
         RefreshAnimatorSpeedParam();
         if (!_hasSpeedParam) return;
 
+        float actualSpeed = (_agent != null && _agent.enabled && _agent.isOnNavMesh)
+            ? _agent.velocity.magnitude
+            : _fallbackMoveSpeed;
+
         float max = Mathf.Max(0.01f, runSpeed);
-        float normalized = Mathf.Clamp01(_agent.velocity.magnitude / max);
+        float normalized = Mathf.Clamp01(actualSpeed / max);
 
         float cur = animator.GetFloat(_activeSpeedParamHash);
         float vel = _motionVelRef;
