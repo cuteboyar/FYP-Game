@@ -44,6 +44,7 @@ public class RPGDialogueManager : MonoBehaviour
     private int _currentIndex;
     private string _defaultSpeakerName = "NPC";
     private AudioSource _activeVoiceSource;
+    private AudioSource _fallbackVoiceSource;
     private Action _onConversationComplete;
 
     private Coroutine _typewriterCo;
@@ -87,6 +88,21 @@ public class RPGDialogueManager : MonoBehaviour
         var mgr = go.AddComponent<RPGDialogueManager>();
         mgr.EnsureUIReady();
         return mgr;
+    }
+
+    private AudioSource EnsureFallbackVoiceSource()
+    {
+        if (_fallbackVoiceSource == null)
+        {
+            _fallbackVoiceSource = GetComponent<AudioSource>();
+            if (_fallbackVoiceSource == null)
+                _fallbackVoiceSource = gameObject.AddComponent<AudioSource>();
+            _fallbackVoiceSource.playOnAwake = false;
+            _fallbackVoiceSource.loop = false;
+            _fallbackVoiceSource.spatialBlend = 0f; // Clear 2D dialogue audio
+            _fallbackVoiceSource.volume = 1f;
+        }
+        return _fallbackVoiceSource;
     }
 
     private void Awake()
@@ -191,7 +207,7 @@ public class RPGDialogueManager : MonoBehaviour
         }
 
         _currentIndex = 0;
-        _activeVoiceSource = npcVoiceSource;
+        _activeVoiceSource = npcVoiceSource != null ? npcVoiceSource : EnsureFallbackVoiceSource();
         _onConversationComplete = onComplete;
         _speakingNpcTransform = npcTransform;
         _openedAtTime = Time.unscaledTime;
@@ -285,6 +301,13 @@ public class RPGDialogueManager : MonoBehaviour
                 _activeVoiceSource.clip = line.voiceClip;
                 _activeVoiceSource.Play();
             }
+        }
+        else if (line.voiceClip != null)
+        {
+            var src = EnsureFallbackVoiceSource();
+            src.Stop();
+            src.clip = line.voiceClip;
+            src.Play();
         }
 
         _currentFullLine = line.text;
