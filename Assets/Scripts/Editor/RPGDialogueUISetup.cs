@@ -11,7 +11,7 @@ public class RPGDialogueSpritePostprocessor : AssetPostprocessor
     private void OnPreprocessTexture()
     {
         string path = assetPath.Replace("\\", "/");
-        if (!path.Contains("Resources/UI/Dialogue/"))
+        if (!path.Contains("Resources/UI/Dialogue/") && !path.Contains("Resources/UI/Minimap/"))
             return;
 
         var importer = (TextureImporter)assetImporter;
@@ -24,15 +24,23 @@ public class RPGDialogueSpritePostprocessor : AssetPostprocessor
 
         if (path.EndsWith("UI_DialogueBox_Panel.png"))
         {
-            importer.spriteBorder = new Vector4(30f, 30f, 30f, 30f);
+            importer.spriteBorder = new Vector4(48f, 48f, 48f, 48f);
         }
         else if (path.EndsWith("UI_DialogueBox_Nameplate.png"))
         {
-            importer.spriteBorder = new Vector4(18f, 18f, 18f, 18f);
+            importer.spriteBorder = new Vector4(38f, 16f, 38f, 16f);
         }
         else if (path.EndsWith("UI_DialogueBox_Button.png"))
         {
-            importer.spriteBorder = new Vector4(12f, 12f, 12f, 12f);
+            importer.spriteBorder = new Vector4(36f, 16f, 36f, 16f);
+        }
+        else if (path.EndsWith("UI_DialogueBox_ChoiceHover.png"))
+        {
+            importer.spriteBorder = new Vector4(46f, 24f, 46f, 24f);
+        }
+        else if (path.EndsWith("UI_Objective_Panel.png"))
+        {
+            importer.spriteBorder = new Vector4(28f, 28f, 28f, 28f);
         }
     }
 }

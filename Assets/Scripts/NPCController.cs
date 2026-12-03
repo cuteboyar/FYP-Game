@@ -220,6 +220,8 @@ public class NPCController : MonoBehaviour
     private bool _isTalking;
     private bool _isRunning;
     private bool _isRpgDialogueActive;
+    private bool _isExternallyInteracting;
+    private bool _externalAllowFacing = true;
     private bool _hasCompletedVisitDialogue;
 
     private float _nextProxTalkTime = -999f;
@@ -254,7 +256,10 @@ public class NPCController : MonoBehaviour
     {
         _agent = GetComponent<NavMeshAgent>();
         if (snapToGroundOnStart)
+        {
+            EnsureClearOfWallsOnStart();
             SnapToGroundSurface();
+        }
 
         _homePos = transform.position;
         _homeRot = transform.rotation;
@@ -297,6 +302,70 @@ public class NPCController : MonoBehaviour
         HideSubtitle();
         if (!isStationaryAmbient)
             SetNextPatrolDestination(force: true);
+    }
+
+    /// <summary>
+    /// Ensures a town NPC never spawns clipped inside a wall, column, or solid building collider.
+    /// Probes outward in concentric rings and snaps onto the nearest clear walkable spot (preferring NavMesh).
+    /// </summary>
+    private void EnsureClearOfWallsOnStart()
+    {
+        if (IsMayorNPC) return;
+        string n = gameObject.name;
+        if (n.Contains("Guild_Bench") || n.Contains("MayorAttendant")) return;
+
+        if (!IsClippedInSolidGeometry(transform.position))
+            return;
+
+        // First try nearest valid NavMesh position that is also clear of wall geometry
+        if (NavMesh.SamplePosition(transform.position, out NavMeshHit navHit, 4.5f, NavMesh.AllAreas))
+        {
+            if (Mathf.Abs(navHit.position.y - transform.position.y) <= 2.2f && !IsClippedInSolidGeometry(navHit.position))
+            {
+                transform.position = navHit.position;
+                return;
+            }
+        }
+
+        // Fallback radial clearance probe
+        float[] radii = { 0.85f, 1.6f, 2.5f, 3.6f };
+        for (int r = 0; r < radii.Length; r++)
+        {
+            float rad = radii[r];
+            for (int a = 0; a < 12; a++)
+            {
+                float ang = (a / 12f) * Mathf.PI * 2f;
+                Vector3 candidate = transform.position + new Vector3(Mathf.Cos(ang) * rad, 0f, Mathf.Sin(ang) * rad);
+                if (!IsClippedInSolidGeometry(candidate))
+                {
+                    if (Physics.Raycast(candidate + Vector3.up * 1.4f, Vector3.down, out RaycastHit floorHit, 3.5f, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        candidate.y = floorHit.point.y;
+                        transform.position = candidate;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private bool IsClippedInSolidGeometry(Vector3 feetPos)
+    {
+        Vector3 p1 = feetPos + Vector3.up * 0.55f;
+        Vector3 p2 = feetPos + Vector3.up * 1.55f;
+        var cols = Physics.OverlapCapsule(p1, p2, 0.36f, ~0, QueryTriggerInteraction.Ignore);
+        if (cols == null || cols.Length == 0) return false;
+
+        for (int i = 0; i < cols.Length; i++)
+        {
+            var c = cols[i];
+            if (c == null) continue;
+            if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
+            if (c.GetComponentInParent<NPCController>() != null) continue;
+            if (c.GetComponentInParent<StarterAssets.ThirdPersonController>() != null) continue;
+            return true;
+        }
+        return false;
     }
 
     private void SnapToGroundSurface()
@@ -358,8 +427,15 @@ public class NPCController : MonoBehaviour
         UpdateMotionSpeed();
 
         // ✅ Face player while talking
-        if (_isTalking && facePlayerWhileTalking)
+        if ((_isTalking && facePlayerWhileTalking) || (_isExternallyInteracting && _externalAllowFacing))
             FacePlayerSmooth();
+
+        if (_isExternallyInteracting)
+        {
+            if (_agent != null && _agent.enabled && _agent.isOnNavMesh)
+                _agent.isStopped = true;
+            return;
+        }
 
         _inRange = IsPlayerInRange();
 
@@ -786,6 +862,44 @@ public class NPCController : MonoBehaviour
         if (_agent != null && _agent.enabled && _agent.isOnNavMesh)
             _agent.isStopped = false;
     }
+
+    /// <summary>
+    /// Called by CityNPCInteractionSystem when the player presses [E] to speak with this NPC.
+    /// Pauses patrol/movement and turns the NPC smoothly toward the player (unless seated).
+    /// </summary>
+    public void BeginExternalInteraction(Transform targetPlayer, bool allowFacePlayer = true)
+    {
+        if (targetPlayer != null)
+            player = targetPlayer;
+
+        _isExternallyInteracting = true;
+        _externalAllowFacing = allowFacePlayer;
+        _isTalking = true;
+
+        if (_agent != null && _agent.enabled && _agent.isOnNavMesh)
+        {
+            _agent.isStopped = true;
+            _agent.ResetPath();
+        }
+    }
+
+    /// <summary>
+    /// Ends an external [E] conversation and lets the NPC resume patrolling or idling.
+    /// </summary>
+    public void EndExternalInteraction()
+    {
+        _isExternallyInteracting = false;
+        _isTalking = false;
+
+        if (!isStationaryAmbient && _agent != null && _agent.enabled && _agent.isOnNavMesh)
+        {
+            _agent.isStopped = false;
+            SetNextPatrolDestination(force: true);
+        }
+    }
+
+    public bool IsMayorNPC => gameObject.name.Contains("Mayor_GuildHall")
+        || (!string.IsNullOrEmpty(npcName) && npcName.Trim().Equals("Mayor", StringComparison.OrdinalIgnoreCase));
 
     private void ForceStopOutput()
     {
