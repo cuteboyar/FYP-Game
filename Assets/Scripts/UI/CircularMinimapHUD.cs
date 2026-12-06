@@ -188,9 +188,10 @@ public class CircularMinimapHUD : MonoBehaviour
         if (_player == null || _minimapCam == null) return;
 
         bool dialogueOpen = RPGDialogueManager.Instance != null && RPGDialogueManager.Instance.IsDialogueOpen;
+        bool cutscenePlaying = HotelGuildCutsceneController.IsCutscenePlaying;
         if (_rootGroup != null)
         {
-            float targetAlpha = dialogueOpen ? 0.65f : 1f;
+            float targetAlpha = cutscenePlaying ? 0f : (dialogueOpen ? 0.65f : 1f);
             _rootGroup.alpha = Mathf.Lerp(_rootGroup.alpha, targetAlpha, Time.unscaledDeltaTime * 8f);
         }
 
@@ -228,7 +229,7 @@ public class CircularMinimapHUD : MonoBehaviour
 
     private void HandleControls()
     {
-        if (RPGDialogueManager.Instance != null && RPGDialogueManager.Instance.IsDialogueOpen)
+        if (HotelGuildCutsceneController.IsCutscenePlaying || (RPGDialogueManager.Instance != null && RPGDialogueManager.Instance.IsDialogueOpen))
             return;
 
 #if ENABLE_INPUT_SYSTEM

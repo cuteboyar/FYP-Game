@@ -210,6 +210,14 @@ public class MayorGuidanceHUD : MonoBehaviour
             _nextSearchTime = Time.time + 0.75f;
         }
 
+        bool cutscenePlaying = HotelGuildCutsceneController.IsCutscenePlaying;
+        if (_objectiveGroup != null)
+        {
+            float targetObjAlpha = cutscenePlaying ? 0f : (CurrentStage == GuidanceStage.MetMayor && fadeOutAfterMayorComplete ? _objectiveGroup.alpha : 1f);
+            if (cutscenePlaying || CurrentStage != GuidanceStage.MetMayor)
+                _objectiveGroup.alpha = Mathf.Lerp(_objectiveGroup.alpha, targetObjAlpha, Time.unscaledDeltaTime * 10f);
+        }
+
         Update3DMissionHalo();
         UpdateWaypointMarker();
     }
@@ -219,7 +227,8 @@ public class MayorGuidanceHUD : MonoBehaviour
         if (_haloRoot == null) return;
 
         bool dialogueOpen = RPGDialogueManager.Instance != null && RPGDialogueManager.Instance.IsDialogueOpen;
-        bool show = HasActiveMissionTarget && !dialogueOpen;
+        bool cutscenePlaying = HotelGuildCutsceneController.IsCutscenePlaying;
+        bool show = HasActiveMissionTarget && !dialogueOpen && !cutscenePlaying;
 
         if (_haloRoot.activeSelf != show)
             _haloRoot.SetActive(show);
@@ -241,7 +250,7 @@ public class MayorGuidanceHUD : MonoBehaviour
     {
         if (_waypointRoot == null) return;
 
-        bool shouldShow = HasActiveMissionTarget && _player != null && Camera.main != null;
+        bool shouldShow = HasActiveMissionTarget && !HotelGuildCutsceneController.IsCutscenePlaying && _player != null && Camera.main != null;
         if (!shouldShow)
         {
             if (_waypointRoot.gameObject.activeSelf)

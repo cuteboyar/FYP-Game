@@ -292,15 +292,18 @@ public class CityNPCInteractionSystem : MonoBehaviour
         }
 
         bool dialogueOpen = RPGDialogueManager.Instance != null && RPGDialogueManager.Instance.IsDialogueOpen;
-        if (dialogueOpen || _player == null)
+        bool cutscenePlaying = HotelGuildCutsceneController.IsCutscenePlaying;
+        if (dialogueOpen || cutscenePlaying || _player == null)
         {
             SetPromptVisible(false);
-            if (dialogueOpen) HideAmbientChatterImmediate();
+            if (dialogueOpen || cutscenePlaying) HideAmbientChatterImmediate();
             return;
         }
 
+        bool waitingForHotelPrologue = HotelGuildCutsceneController.Instance != null && !HotelGuildCutsceneController.HasCompletedHotelCutscene;
+
         // GTA-style automatic trigger when player walks right into the active mission contact's golden halo!
-        if (_currentStoryIndex < _storyChain.Length && Time.time >= _reinteractCooldownUntil)
+        if (!waitingForHotelPrologue && _currentStoryIndex < _storyChain.Length && Time.time >= _reinteractCooldownUntil)
         {
             var curStep = _storyChain[_currentStoryIndex];
             if (curStep.resolvedNpc != null && curStep.resolvedNpc.transform != null)
@@ -361,8 +364,16 @@ public class CityNPCInteractionSystem : MonoBehaviour
         }
     }
 
+    public void ResumeStoryChainAfterHotelCutscene()
+    {
+        LockCurrentStoryTargetOnMap();
+    }
+
     private void LockCurrentStoryTargetOnMap()
     {
+        if (HotelGuildCutsceneController.Instance != null && !HotelGuildCutsceneController.HasCompletedHotelCutscene)
+            return;
+
         var hud = MayorGuidanceHUD.EnsureInstance();
         if (hud.CurrentStage == MayorGuidanceHUD.GuidanceStage.MetMayor) return;
 
